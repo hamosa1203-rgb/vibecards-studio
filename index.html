@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeCards Studio ✨</title>
+  <style>
+    :root {
+      --bg: #24090d;
+      --card: #381016;
+      --text: #fff5f7;
+      --muted: #f5b8c2;
+      --accent: #ff4d6d;
+      --accent-2: #ff8fa3;
+      --border: rgba(255,255,255,0.16);
+    }
+    body.vibe-pink {
+      --bg: #3b0d24;
+      --card: #581637;
+      --accent: #ff69b4;
+      --accent-2: #ffc2e2;
+    }
+    body.light {
+      --bg: #fff0f3;
+      --card: #ffffff;
+      --text: #2a0d14;
+      --muted: #7c4a55;
+      --accent: #e11d48;
+      --accent-2: #fb7185;
+      --border: rgba(0,0,0,0.12);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); transition: background 0.35s ease; }
+
+    #welcomeStage {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top, #ef4444, #991b1b 65%, #3b0707); color: #fff;
+    }
+    .box {
+      width: 100%; max-width: 440px; background: rgba(24, 5, 8, 0.78);
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 24px; padding: 24px 20px; text-align: center;
+    }
+    .stage { display: none; max-width: 820px; margin: 0 auto; padding: 16px; }
+    .stage.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      border-radius: 14px; border: 1px solid var(--border); padding: 10px 12px;
+      background: rgba(255,255,255,0.08); color: var(--text); font-size: 14px;
+    }
+    .box input, .box select { width: 100%; margin-bottom: 10px; color: #fff; }
+    .box option { color: #111; }
+    button { cursor: pointer; font-weight: 700; }
+    button.primary { background: var(--accent); color: #fff; border: none; }
+    .btn-light { width: 100%; background: #fff; color: #991b1b; border: none; padding: 12px; margin-bottom: 8px; }
+    .btn-ghost { width: 100%; background: transparent; color: #ffe4e6; border: 1px solid rgba(255,255,255,0.4); padding: 10px; }
+
+    .task-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.06); margin-top: 8px;
+    }
+    .timer-big { font-size: 52px; font-weight: 900; text-align: center; margin: 8px 0; color: var(--accent-2); }
+    .focus-task { text-align: center; font-size: 20px; font-weight: 800; padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.07); }
+    .cheer-box { text-align: center; padding: 16px; border-radius: 18px; background: rgba(255,255,255,0.08); margin-top: 12px; }
+    .cheer-emoji { font-size: 48px; }
+
+    .pc-case {
+      width: 250px; margin: 14px auto; padding: 14px; border-radius: 22px;
+      border: 4px solid #ff8fa3; background: #2b0d18; text-align: center; position: relative;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+    }
+    .pc-case.shape-round { border-radius: 40px; }
+    .pc-case.shape-polaroid { border-radius: 10px; padding-bottom: 28px; }
+    .pc-case img { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; background: rgba(255,255,255,0.06); }
+    .stickers-line { font-size: 20px; min-height: 28px; margin-bottom: 6px; letter-spacing: 3px; }
+
+    .binder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; margin-top: 12px; }
+    .binder-card { border: 2px solid var(--accent-2); border-radius: 16px; padding: 10px; background: rgba(255,255,255,0.05); text-align: center; }
+    .binder-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <section id="welcomeStage">
+    <div class="box">
+      <div style="font-size:44px;">❤️✨</div>
+      <h1 style="margin:6px 0;">VibeCards Studio</h1>
+      <p class="muted" style="color:#fecdd3; margin-bottom:14px;">سجلي دخولكِ وابدئي مذاكرتكِ بفايب أحمر ومكافآت فوتوكارد</p>
+      <input id="loginName" type="text" placeholder="اسمكِ أو لقبكِ (مثال: همس)" />
+      <select id="loginLang">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button type="button" class="btn-light" id="loginBtn">تسجيل الدخول</button>
+      <button type="button" class="btn-ghost" id="guestBtn">دخول كضيف</button>
+    </div>
+  </section>
+
+  <section class="stage" id="setupStage">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2 style="margin:0;">إعداد مهام اليوم 📝</h2>
+          <div class="muted" id="setupUser"></div>
+        </div>
+        <div class="controls">
+          <button type="button" id="toBinderFromSetupBtn">الدفتر 📖</button>
+          <button type="button" id="backLoginBtn">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top:14px;">
+        <select id="emojiSelect">
+          <option value="📐">📐 رياضيات</option>
+          <option value="🧬">🧬 أحياء</option>
+          <option value="🧪">🧪 كيمياء</option>
+          <option value="🌍">🌍 إنجليزي</option>
+          <option value="✍️">✍️ عربي</option>
+          <option value="💻">💻 تقنية</option>
+          <option value="⭐">⭐ عامة</option>
+        </select>
+        <input id="taskTitleInput" type="text" placeholder="اكتبي المهمة..." style="flex:1; min-width:170px;" />
+        <input id="taskMinsInput" type="number" min="1" max="120" value="25" style="width:82px;" title="الدقائق" />
+        <button type="button" class="primary" id="addTaskBtn">إضافة</button>
+      </div>
+
+      <div id="setupTasksList"></div>
+
+      <button type="button" class="primary" id="okStartBtn" style="width:100%; margin-top:14px; padding:13px; font-size:16px;">أوكي — ابدئي المؤقت ✅</button>
+    </div>
+  </section>
+
+  <section class="stage" id="focusStage">
+    <div class="card">
+      <div class="row">
+        <span class="muted" id="focusUser"></span>
+        <div class="controls">
+          <button type="button" id="themeToggleBtn">🌙/☀️</button>
+          <button type="button" id="editTasksBtn">تعديل المهام</button>
+        </div>
+      </div>
+
+      <div class="timer-big" id="timerDisplay">25:00</div>
+      <div class="focus-task" id="currentTaskBox">📐 مراجعة رياضيات</div>
+
+      <div class="cheer-box">
+        <div class="cheer-emoji">🥰</div>
+        <div style="font-size:20px; font-weight:900; margin-top:4px;" id="cheerSay">ابدئي!</div>
+        <div class="muted" style="margin-top:4px;" id="cheerQuote">كل دقيقة تركيز تقرّبكِ من فوتوكارد فخمة في دفتركِ ❤️</div>
+      </div>
+
+      <div class="controls" style="justify-content:center; margin-top:14px;">
+        <button type="button" class="primary" id="startTimerBtn">ابدئي العد</button>
+        <button type="button" id="pauseTimerBtn">إيقاف</button>
+        <button type="button" class="primary" id="finishNowBtn">إنهاء وفتح الفوتوكارد 🎁</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="rewardStage">
+    <div class="card">
+      <div class="row">
+        <h2 style="margin:0;">مبروك! فوتوكارد + علبة تزيين 🎀</h2>
+        <button type="button" id="goBinderBtn">الدفتر 📖</button>
+      </div>
+
+      <div class="pc-case" id="decoCase">
+        <div class="stickers-line" id="decoStickers">✨💖</div>
+        <img id="decoImg" src="" alt="Photocard" onerror="this.style.display='none'" />
+        <div style="font-weight:900; font-size:17px; margin-top:8px;" id="decoTaskLabel">📐 إنجاز الجلسة</div>
+        <div class="muted" id="decoCaption">إصدار خاص</div>
+      </div>
+
+      <div class="controls" style="justify-content:center;">
+        <label class="muted">لون العلبة: <input type="color" id="caseColorInput" value="#ff8fa3" /></label>
+        <select id="caseShapeSelect">
+          <option value="">إطار كلاسيكي</option>
+          <option value="shape-round">إطار دائري ناعم</option>
+          <option value="shape-polaroid">إطار بولارويد</option>
+        </select>
+        <input id="decoCaptionInput" type="text" placeholder="اكتبي عبارة على العلبة..." />
+      </div>
+
+      <div class="controls" style="justify-content:center; margin-top:10px;">
+        <button type="button" class="sticker-add" data-s="✨">✨</button>
+        <button type="button" class="sticker-add" data-s="💖">💖</button>
+        <button type="button" class="sticker-add" data-s="🌸">🌸</button>
+        <button type="button" class="sticker-add" data-s="🎀">🎀</button>
+        <button type="button" class="sticker-add" data-s="⭐">⭐</button>
+        <button type="button" id="clearStickerBtn">مسح</button>
+      </div>
+
+      <div class="controls" style="margin-top:14px;">
+        <button type="button" class="primary" id="saveToBinderBtn" style="flex:1; padding:12px;">حفظ في الدفتر 📖</button>
+        <button type="button" id="rerollBtn">سحبة ثانية 🎲</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="binderStage">
+    <div class="card">
+      <div class="row">
+        <h2 style="margin:0;">دفتر الفوتوكارد 📖</h2>
+        <button type="button" class="primary" id="backToSetupBtn">مهام جديدة ➕</button>
+      </div>
+      <div class="binder-grid" id="binderGrid"></div>
+    </div>
+  </section>
+
+<script>
+(function() {
+  const $ = (id) => document.getElementById(id);
+
+  // عدّلي روابط أو مسارات صوركِ هنا أنتِ فقط (المستخدمة ما تشوف هذي الخانة)
+  const PRESET_PHOTOCARDS = [
+    { title: "ENHYPEN Group", img: "images/1.jpg" },
+    { title: "Card #2", img: "images/2.jpg" },
+    { title: "Card #3", img: "images/3.jpg" },
+    { title: "Card #4", img: "images/4.jpg" },
+    { title: "Card #5", img: "images/5.jpg" },
+    { title: "Card #6", img: "images/6.jpg" },
+    { title: "Card #7", img: "images/7.jpg" }
+  ];
+
+  const CHEERS = {
+    ar: ["ابدئي!", "يلا يا بطلة!", "خطوة صغيرة تصنع فرق كبير!"],
+    en: ["Start!", "You got this!", "One step at a time!"],
+    ko: ["시작해요!", "할 수 있어요!", "조금만 집중해 봐요!"],
+    ja: ["始めよう！", "応援してるよ！", "一歩ずついこう！"]
+  };
+
+  const DEFAULT = {
+    stage: "welcome",
+    name: "همس",
+    lang: "ar",
+    light: false,
+    tasks: [{ emoji: "📐", title: "مراجعة رياضيات", mins: 25 }],
+    activeTaskIndex: 0,
+    binder: []
+  };
+
+  let state = Object.assign({}, DEFAULT);
+  try {
+    const s = JSON.parse(localStorage.getItem("vibecards_preset_v1") || "null");
+    if (s) state = Object.assign({}, DEFAULT, s);
+  } catch (e) {}
+
+  let draftCard = { img: "", color: "#ff8fa3", shape: "", stickers: "✨💖", caption: "إصدار خاص", taskLabel: "📐 إنجاز" };
+  let remainingSec = 25 * 60;
+  let intervalId = null;
+
+  function save() {
+    try { localStorage.setItem("vibecards_preset_v1", JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showStage(name) {
+    state.stage = name;
+    save();
+    $("welcomeStage").style.display = name === "welcome" ? "flex" : "none";
+    ["setup", "focus", "reward", "binder"].forEach(s => {
+      $(s + "Stage").classList.toggle("active", name === s);
+    });
+    document.body.classList.toggle("vibe-pink", name === "reward" || name === "binder");
+    render();
+  }
+
+  function paintTimer() {
+    const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+    const s = String(remainingSec % 60).padStart(2, "0");
+    $("timerDisplay").textContent = `${m}:${s}`;
+  }
+
+  function buildRewardCard() {
+    const preset = PRESET_PHOTOCARDS[Math.floor(Math.random() * PRESET_PHOTOCARDS.length)] || { title: "Special Card", img: "" };
+    const t = state.tasks[state.activeTaskIndex] || { emoji: "⭐", title: "جلسة مذاكرة" };
+    draftCard = {
+      img: preset.img,
+      color: "#ff8fa3",
+      shape: "",
+      stickers: "✨💖",
+      caption: preset.title,
+      taskLabel: `${t.emoji} ${t.title}`
+    };
+  }
+
+  function render() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.body.classList.toggle("light", !!state.light);
+
+    $("setupUser").textContent = `أهلاً ${state.name}`;
+    $("focusUser").textContent = `${state.name} • فايب أحمر ❤️`;
+
+    const list = $("setupTasksList");
+    list.innerHTML = "";
+    state.tasks.forEach((t, i) => {
+      const div = document.createElement("div");
+      div.className = "task-row";
+      div.innerHTML = `
+        <span style="cursor:pointer; font-weight:700;">${i === state.activeTaskIndex ? "👉 " : ""}${t.emoji} ${t.title} (${t.mins} د)</span>
+        <button type="button" data-del="${i}">🗑️</button>
+      `;
+      div.querySelector("span").onclick = () => { state.activeTaskIndex = i; remainingSec = (t.mins || 25) * 60; paintTimer(); save(); render(); };
+      div.querySelector("[data-del]").onclick = () => { state.tasks.splice(i, 1); if (state.activeTaskIndex >= state.tasks.length) state.activeTaskIndex = 0; save(); render(); };
+      list.appendChild(div);
+    });
+
+    const cur = state.tasks[state.activeTaskIndex] || { emoji: "⭐", title: "مهمتكِ" };
+    $("currentTaskBox").textContent = `${cur.emoji} ${cur.title}`;
+    const listCheers = CHEERS[state.lang] || CHEERS.ar;
+    $("cheerSay").textContent = listCheers[0];
+
+    const pc = $("decoCase");
+    pc.style.borderColor = draftCard.color;
+    pc.className = `pc-case ${draftCard.shape}`;
+    $("decoStickers").textContent = draftCard.stickers;
+    const imgEl = $("decoImg");
+    imgEl.style.display = draftCard.img ? "block" : "none";
+    imgEl.src = draftCard.img || "";
+    $("decoTaskLabel").textContent = draftCard.taskLabel;
+    $("decoCaption").textContent = draftCard.caption;
+    $("caseColorInput").value = draftCard.color;
+    $("caseShapeSelect").value = draftCard.shape;
+    $("decoCaptionInput").value = draftCard.caption;
+
+    const bg = $("binderGrid");
+    bg.innerHTML = "";
+    state.binder.forEach(item => {
+      const d = document.createElement("div");
+      d.className = "binder-card";
+      d.style.borderColor = item.color;
+      d.innerHTML = `
+        <div style="font-size:16px;">${item.stickers}</div>
+        ${item.img ? `<img src="${item.img}" alt="Saved" onerror="this.style.display='none'" />` : ""}
+        <div style="font-weight:800;">${item.taskLabel}</div>
+        <div class="muted">${item.caption}</div>
+      `;
+      bg.appendChild(d);
+    });
+  }
+
+  $("loginBtn").onclick = () => { state.name = $("loginName").value.trim() || "همس"; state.lang = $("loginLang").value; showStage("setup"); };
+  $("guestBtn").onclick = () => { state.name = "Guest"; state.lang = $("loginLang").value; showStage("setup"); };
+  $("backLoginBtn").onclick = () => showStage("welcome");
+  $("toBinderFromSetupBtn").onclick = () => showStage("binder");
+  $("goBinderBtn").onclick = () => showStage("binder");
+  $("backToSetupBtn").onclick = () => showStage("setup");
+  $("editTasksBtn").onclick = () => { clearInterval(intervalId); intervalId = null; showStage("setup"); };
+  $("themeToggleBtn").onclick = () => { state.light = !state.light; save(); render(); };
+
+  $("addTaskBtn").onclick = () => {
+    const title = $("taskTitleInput").value.trim();
+    if (!title) return;
+    const mins = Math.max(1, Number($("taskMinsInput").value) || 25);
+    state.tasks.push({ emoji: $("emojiSelect").value, title, mins });
+    $("taskTitleInput").value = "";
+    save(); render();
+  };
+
+  $("okStartBtn").onclick = () => {
+    const cur = state.tasks[state.activeTaskIndex] || { mins: 25 };
+    remainingSec = (cur.mins || 25) * 60;
+    paintTimer();
+    showStage("focus");
+  };
+
+  $("startTimerBtn").onclick = () => {
+    if (intervalId) return;
+    intervalId = setInterval(() => {
+      if (remainingSec > 0) { remainingSec--; paintTimer(); }
+      else { clearInterval(intervalId); intervalId = null; buildRewardCard(); showStage("reward"); }
+    }, 1000);
+  };
+  $("pauseTimerBtn").onclick = () => { clearInterval(intervalId); intervalId = null; };
+  $("finishNowBtn").onclick = () => { clearInterval(intervalId); intervalId = null; buildRewardCard(); showStage("reward"); };
+
+  $("caseColorInput").oninput = (e) => { draftCard.color = e.target.value; render(); };
+  $("caseShapeSelect").onchange = (e) => { draftCard.shape = e.target.value; render(); };
+  $("decoCaptionInput").oninput = (e) => { draftCard.caption = e.target.value; render(); };
+  document.querySelectorAll(".sticker-add").forEach(b => { b.onclick = () => { draftCard.stickers += b.dataset.s; render(); }; });
+  $("clearStickerBtn").onclick = () => { draftCard.stickers = ""; render(); };
+  $("rerollBtn").onclick = () => { buildRewardCard(); render(); };
+
+  $("saveToBinderBtn").onclick = () => {
+    state.binder.unshift(Object.assign({}, draftCard, { id: Date.now() }));
+    save();
+    showStage("binder");
+  };
+
+  paintTimer();
+  showStage(state.stage || "welcome");
+})();
+</script>
+</body>
+</html>
+#ff0034
